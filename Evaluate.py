@@ -38,8 +38,8 @@ def evaluate_tracking(gt_path, pred_path):
     
     try:
         # Load dữ liệu
-        gt = mm.io.loadtxt(gt_path, fmt='mot15-2D')
-        pred = mm.io.loadtxt(pred_path, fmt='mot15-2D')
+        gt = mm.io.loadtxt(gt_path, fmt='mot16')
+        pred = mm.io.loadtxt(pred_path, fmt='mot16')
         
         # Tính toán metrics
         acc = mm.utils.compare_to_groundtruth(gt, pred, 'iou', distth=0.5)
@@ -224,7 +224,7 @@ def compare_tracking_algorithms(gt_path, result_traking1, name_traking1, result_
     
     try:
         # 2. Load và Tính toán
-        gt = mm.io.loadtxt(gt_path, fmt='mot15-2D')
+        gt = mm.io.loadtxt(gt_path, fmt='mot16')
         results = {}
         
         algo_list = [
@@ -233,7 +233,7 @@ def compare_tracking_algorithms(gt_path, result_traking1, name_traking1, result_
         ]
         
         for algo_name, pred_path in algo_list:
-            pred = mm.io.loadtxt(pred_path, fmt='mot15-2D')
+            pred = mm.io.loadtxt(pred_path, fmt='mot16')
             acc = mm.utils.compare_to_groundtruth(gt, pred, 'iou', distth=0.5)
             mh = mm.metrics.create()
             summary = mh.compute(acc, metrics=['num_frames', 'num_objects', 'num_predictions',
@@ -287,3 +287,59 @@ def compare_tracking_algorithms(gt_path, result_traking1, name_traking1, result_
         import traceback
         traceback.print_exc()
         return None
+    
+import os
+import numpy as np
+
+# ==================== BƯỚC 3: Hàm lưu kết quả tracking ====================
+def save_tracking_results_mot_format(results, output_path):
+    """
+    Lưu kết quả tracking theo format MOT Challenge
+    Format: frame,id,x,y,w,h,conf,-1,-1,-1
+    TỰ ĐỘNG TẠO FOLDER NẾU CHƯA TỒN TẠI
+    """
+    # Tạo folder cha nếu chưa tồn tại
+    output_dir = os.path.dirname(output_path)
+    if output_dir and not os.path.exists(output_dir):
+        os.makedirs(output_dir, exist_ok=True)
+        print(f"📁 Đã tạo folder: {output_dir}")
+
+    with open(output_path, 'w') as f:
+        frame_id = 1
+
+        for frame_result in results:
+            if hasattr(frame_result, 'boxes') and frame_result.boxes is not None:
+                boxes = frame_result.boxes
+
+                # Kiểm tra xem có track ids không
+                if hasattr(boxes, 'id') and boxes.id is not None:
+                    track_ids = boxes.id.cpu().numpy()
+                    confs = boxes.conf.cpu().numpy()
+
+                    # Lấy tọa độ bounding box (định dạng xywh)
+                    xywh = boxes.xywh.cpu().numpy()
+
+                    for i in range(len(track_ids)):
+                        track_id = int(track_ids[i])
+                        conf = float(confs[i])
+                        x_center, y_center, w, h = xywh[i]
+
+                        # Chuyển từ center sang top-left
+                        x = x_center - w/2
+                        y = y_center - h/2
+
+                        # Đảm bảo tọa độ không âm
+                        x = max(x, 0)
+                        y = max(y, 0)
+
+                        # Ghi vào file
+                        line = (f"{frame_id},{track_id},"
+                               f"{x:.2f},{y:.2f},"
+                               f"{w:.2f},{h:.2f},"
+                               f"{conf:.6f},-1,-1,-1\n")
+                        f.write(line)
+
+            frame_id += 1
+
+    print(f"✅ Đã lưu kết quả: {output_path} ({frame_id-1} frames)")
+
