@@ -16,10 +16,22 @@ Dưới đây là mô tả chi tiết cho các file và notebook trong repositor
 
 ### 🤖 Model Implementation
 - **ModelBasic.ipynb**  
-  Notebook chứa mã nguồn của mô hình tracking với **bộ tham số cơ bản** (baseline), dùng làm mốc so sánh.
+  Notebook chứa mã nguồn của mô hình tracking với **bộ tham số cơ bản (baseline)**, dùng làm mốc so sánh ban đầu.
 
 - **ModelImprovement.ipynb**  
-  Notebook chứa mã nguồn của mô hình với **các tham số được cải thiện** so với mô hình cơ bản, nhằm nâng cao chất lượng tracking.
+  Notebook chứa mã nguồn của mô hình tracking với **các tham số được cải thiện** so với mô hình cơ bản nhằm nâng cao chất lượng tracking.
+
+- **ModelBasic_BotSORT.py**  
+  File Python được tách ra từ `ModelBasic.ipynb`, triển khai mô hình **baseline** sử dụng **BotSORT** cho bài toán Multi-Object Tracking.
+
+- **ModelBasic_ByteTrack.py**  
+  File Python được tách ra từ `ModelBasic.ipynb`, triển khai mô hình **baseline** sử dụng **ByteTrack** để so sánh với BotSORT trong cùng điều kiện tham số.
+
+- **ModelImprovement_BotSORT.py**  
+  File Python được tách ra từ `ModelImprovement.ipynb`, triển khai mô hình với **tham số cải thiện** kết hợp **BotSORT** nhằm đánh giá hiệu quả nâng cấp mô hình.
+
+- **ModelImprovement_ByteTrack.py**  
+  File Python được tách ra từ `ModelImprovement.ipynb`, triển khai mô hình với **tham số cải thiện** kết hợp **ByteTrack**, phục vụ so sánh toàn diện giữa hai phương pháp tracking.
 
 ### 🗂️ Dataset Configuration
 - **datasets_MOT17.txt**  
